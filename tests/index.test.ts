@@ -3,6 +3,23 @@ import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 const messageMock = vi.fn();
 const startMock = vi.fn();
 const stopMock = vi.fn();
+const spawnMock = vi.fn(() => ({
+	on: vi.fn(),
+	unref: vi.fn(),
+}));
+const getRunMock = vi.fn();
+const listRunsMock = vi.fn();
+
+vi.mock("node:child_process", () => ({
+	spawn: spawnMock,
+}));
+
+vi.mock("../src/storage/history", () => ({
+	HistoryManager: class {
+		getRun = getRunMock;
+		listRuns = listRunsMock;
+	},
+}));
 
 vi.mock("@clack/prompts", () => ({
 	intro: vi.fn(),
@@ -84,5 +101,40 @@ describe("CLI WebFetcher index", () => {
 		await cliPromise;
 
 		expect(process.exit).toHaveBeenCalledWith(1);
+	});
+
+	it("should open HTML report via spawn without shell interpolation", async () => {
+		const path = await import("node:path");
+		const maliciousHtmlPath = "./reports/test\";echo pwned;/report.html";
+		getRunMock.mockResolvedValueOnce({
+			id: "rep_1",
+			slug: "test",
+			topic: "Test",
+			depth: 1,
+			model: "gpt-4o",
+			createdAt: "2026-01-01T00:00:00.000Z",
+			sourcesCount: 1,
+			subQueriesCount: 1,
+			files: { html: maliciousHtmlPath },
+		});
+
+		process.argv = ["node", "index.js", "view", "rep_1", "--open"];
+		const { cliPromise } = await import("../src/index.ts");
+		await cliPromise;
+
+		expect(spawnMock).toHaveBeenCalledTimes(1);
+		const [command, args, opts] = spawnMock.mock.calls[0];
+		expect(["rundll32.exe", "open", "xdg-open"]).toContain(command);
+		expect(args).toContain(path.resolve(maliciousHtmlPath));
+		expect(opts).toMatchObject({ detached: true, stdio: "ignore" });
+	});
+
+	it("should clamp negative list limit to at least 1", async () => {
+		listRunsMock.mockResolvedValueOnce([]);
+		process.argv = ["node", "index.js", "list", "-n", "-5"];
+		const { cliPromise } = await import("../src/index.ts");
+		await cliPromise;
+
+		expect(listRunsMock).toHaveBeenCalledWith(1);
 	});
 });

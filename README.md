@@ -12,7 +12,7 @@
   [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg?logo=typescript)](https://www.typescriptlang.org/)
   [![LangChain](https://img.shields.io/badge/LangChain-LCEL-orange.svg)](https://langchain.com)
   [![Vitest](https://img.shields.io/badge/Tested%20with-Vitest-729B1B.svg?logo=vitest)](https://vitest.dev/)
-  [![Tests](https://img.shields.io/badge/Tests-82%20passing-brightgreen.svg)]()
+  [![Tests](https://img.shields.io/badge/Tests-88%20passing-brightgreen.svg)]()
   [![Biome](https://img.shields.io/badge/Code%20Style-Biome-60a5fa.svg?logo=biome)](https://biomejs.dev/)
   [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 </div>
@@ -300,7 +300,7 @@ reports/
 
 ## 🧪 Development & Verification
 
-The codebase maintains strict code quality standards, 100% type safety, and an automated test suite with **82 unit and integration tests**:
+The codebase maintains strict code quality standards, 100% type safety, and an automated test suite with **88 unit and integration tests**:
 
 ```bash
 # Run full Vitest test suite

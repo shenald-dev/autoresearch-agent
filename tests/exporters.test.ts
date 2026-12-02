@@ -106,4 +106,22 @@ describe("Exporters", () => {
 		expect(htmlExists).toBe(true);
 		expect(jsonExists).toBe(true);
 	});
+
+	it("exportReport rejects path traversal or empty slugs", async () => {
+		const traversalReport = {
+			...sampleReport,
+			metadata: { ...sampleReport.metadata, slug: "../escaped-dir" },
+		};
+		await expect(
+			exportReport(traversalReport, { outputDir: tempDir, formats: ["json"] }),
+		).rejects.toThrow("path traversal is not allowed");
+
+		const emptySlugReport = {
+			...sampleReport,
+			metadata: { ...sampleReport.metadata, slug: "" },
+		};
+		await expect(
+			exportReport(emptySlugReport, { outputDir: tempDir, formats: ["json"] }),
+		).rejects.toThrow("path traversal is not allowed");
+	});
 });

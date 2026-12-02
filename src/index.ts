@@ -298,7 +298,8 @@ program
 	.action(async (options) => {
 		const { HistoryManager } = await import("./storage/history");
 		const history = new HistoryManager();
-		const limit = Number.parseInt(options.limit, 10) || 15;
+		const parsedLimit = Number.parseInt(options.limit, 10);
+		const limit = Number.isNaN(parsedLimit) ? 15 : Math.max(1, parsedLimit);
 		const runs = await history.listRuns(limit);
 
 		if (runs.length === 0) {
@@ -360,14 +361,23 @@ program
 		}
 
 		if (options.open && entry.files.html) {
-			const { exec } = await import("node:child_process");
-			const cmd =
+			const { spawn } = await import("node:child_process");
+			const path = await import("node:path");
+			const targetPath = path.resolve(entry.files.html);
+			const [command, args]: [string, string[]] =
 				process.platform === "win32"
-					? `start "" "${entry.files.html}"`
+					? ["rundll32.exe", ["url.dll,FileProtocolHandler", targetPath]]
 					: process.platform === "darwin"
-						? `open "${entry.files.html}"`
-						: `xdg-open "${entry.files.html}"`;
-			exec(cmd);
+						? ["open", [targetPath]]
+						: ["xdg-open", [targetPath]];
+			const child = spawn(command, args, {
+				detached: true,
+				stdio: "ignore",
+			});
+			child.on("error", (err) => {
+				console.error(pc.red(`Failed to open browser: ${err.message}`));
+			});
+			child.unref();
 			console.log(pc.green(`Opened ${entry.files.html} in browser.`));
 			return;
 		}

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 ### Fixed
+- Replace shell-interpolated `exec` with argument-safe `spawn` when opening HTML reports via `autoresearch view --open`, and clamp `autoresearch list --limit` to at least 1.
+- Guard `exportReport` against path traversal or empty slugs when resolving the report output directory.
+- Return the cache-cleanup promise from `WebFetcher.fetchSingle` so error eviction completes before callers settle.
+- Fix `Dockerfile` to use Node 22 Alpine (matching `undici` v8 requirements), install build dependencies, fail fast on TypeScript compilation, and prune dev dependencies for runtime.
 - Standardize repository line endings to LF with `.gitattributes` to ensure cross-platform formatting consistency and resolve Biome linter check on Windows.
 
 - **[Fixed]:** Fixed Biome linter error `lint/style/noParameterAssign` in WebFetcher by assigning deduplicated urls to a new local variable instead of reassigning the function parameter.

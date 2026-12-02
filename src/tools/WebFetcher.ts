@@ -322,22 +322,21 @@ export class WebFetcher {
 			}
 		})();
 
-		this.cache.set(
-			normalizedUrl,
-			fetchPromise
-				.then((result) => {
-					if (result.startsWith("Error:")) {
-						this.cache.delete(normalizedUrl);
-					}
-					return result;
-				})
-				.catch((err) => {
+		const cachedPromise = fetchPromise
+			.then((result) => {
+				if (result.startsWith("Error:")) {
 					this.cache.delete(normalizedUrl);
-					throw err;
-				}),
-		);
+				}
+				return result;
+			})
+			.catch((err) => {
+				this.cache.delete(normalizedUrl);
+				throw err;
+			});
 
-		return fetchPromise;
+		this.cache.set(normalizedUrl, cachedPromise);
+
+		return cachedPromise;
 	}
 
 	/**

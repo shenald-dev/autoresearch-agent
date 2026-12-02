@@ -32,7 +32,14 @@ export async function exportReport(
 		}
 	}
 
-	const reportDir = path.resolve(baseOutputDir, data.metadata.slug);
+	const resolvedBase = path.resolve(baseOutputDir);
+	const reportDir = path.resolve(resolvedBase, data.metadata.slug);
+	const relative = path.relative(resolvedBase, reportDir);
+	if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) {
+		throw new Error(
+			`Invalid report slug "${data.metadata.slug}": path traversal is not allowed.`,
+		);
+	}
 	await fs.mkdir(reportDir, { recursive: true });
 
 	const results: ExportResult[] = [];

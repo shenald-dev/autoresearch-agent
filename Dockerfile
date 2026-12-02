@@ -1,23 +1,25 @@
-FROM node:18-alpine AS builder
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 
-# Install dependencies
+# Install all dependencies (including devDependencies for TypeScript build)
 COPY package*.json ./
-RUN npm ci --only=production
+RUN npm ci
 
-# Copy source
+# Copy source and compile TypeScript
 COPY . .
-
-# Build step (none needed for JS, but placeholder)
-RUN npm run build || echo "No build step"
+RUN npm run build && npm prune --omit=dev
 
 # Runtime image
-FROM node:18-alpine
+FROM node:22-alpine
 WORKDIR /app
 
-# Copy from builder
-COPY --chown=node:node --from=builder /app /app
+# Copy compiled artifacts and production dependencies
+COPY --chown=node:node --from=builder /app/package*.json ./
+COPY --chown=node:node --from=builder /app/node_modules ./node_modules
+COPY --chown=node:node --from=builder /app/dist ./dist
+COPY --chown=node:node --from=builder /app/bin ./bin
+COPY --chown=node:node --from=builder /app/assets ./assets
 
 # Create output directories and set ownership
 RUN mkdir -p outputs/markdown outputs/json && chown -R node:node outputs
